@@ -1,1 +1,1 @@
-{"name":"little-me-shop","private":true,"scripts":{"dev":"next dev","build":"next build --webpack","start":"next start","test":"node --test ../tests/*.test.mjs"},"dependencies":{"next":"16.4.6","react":"19.3.1","react-dom":"19.3.1"}}
+{"name":"little-me-shop","private":true,"scripts":{"dev":"next dev","build":"next build --webpack","start":"next start","test":"node --test ../tests/*.test.mjs","postbuild":"node scripts/demo-robots.mjs"},"dependencies":{"next":"16.4.6","react":"19.3.1","react-dom":"19.3.1"}}
