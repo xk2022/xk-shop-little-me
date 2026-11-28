@@ -1,4 +1,5 @@
-const storageKey='little-me:bag:v1';
+import {isDemo} from '../demo/config.mjs';
+const storageKey=isDemo?'little-me:demo:bag:v1':'little-me:bag:v1';
 export function getCart() {
   const rows=JSON.parse(localStorage.getItem(storageKey)||'[]');
   return rows.filter(r=>Number.isSafeInteger(r.variantId)&&Number.isSafeInteger(r.quantity)&&r.quantity>0);
