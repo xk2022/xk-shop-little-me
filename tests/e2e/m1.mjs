@@ -157,6 +157,7 @@ try {
   assert.equal(await getBalance(),2)
   await storefront.screenshot({path:artifacts+'/mobile-m2-receipt.png',fullPage:true})
   await page.reload()
+  await expect(page.getByRole('heading',{name:'今天，也一起好好經營。'})).toBeVisible()
   await go('IG 手動接單')
   await page.getByRole('textbox',{name:'搜尋接單'}).fill(order.orderNo)
   const orderRow=page.getByRole('row').filter({hasText:order.orderNo})
