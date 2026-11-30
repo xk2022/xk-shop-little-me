@@ -16,6 +16,7 @@ export default function Receipt({order}) {
     )}</ul>
     <p>商品小計 NT$ {order.subtotal} · 運費 NT$ {order.shippingFee}</p>
     <p><strong>訂單總額 NT$ {order.total}</strong></p>
+    {order.lookupToken && <p><a href={shopUrl('/order-status/#'+order.lookupToken)}>查詢訂單進度</a> · 可收藏此專屬連結</p>}
     <a href={shopUrl('/#collection')}>繼續逛新品</a>
   </section>;
 }
