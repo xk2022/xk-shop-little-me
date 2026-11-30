@@ -19,7 +19,11 @@ const assert=require('node:assert/strict');
     await page.getByRole('link',{name:/查看購物袋/}).click();
     await page.getByRole('button',{name:'送出測試訂單'}).click();
     await page.getByRole('heading',{name:'測試訂單已建立'}).waitFor();
-    assert.match(await page.locator('main').innerText(),/DEMO-[A-F0-9]{8} · NT\$ 955/);
+    const receipt = await page.locator('main').innerText();
+    assert.match(receipt, /DEMO-[A-F0-9]{8}/);
+    assert.match(receipt, /奶油羅紋針織衫（灰杏 \/ S） × 1/);
+    assert.match(receipt, /訂單總額 NT\$ 955/);
+    assert.match(receipt, /模擬交易，未收款/);
     assert.deepEqual(errors,[]);
     console.log('390px mobile: product, chart, sold-out SKU, bag and offline receipt passed');
   }finally{await browser.close()}
