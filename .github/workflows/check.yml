@@ -16,13 +16,18 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Test mobile checkout against the pilot API contract
+        run: |
+          npm install --prefix "$RUNNER_TEMP/demo-tools" --no-audit --no-fund playwright@1.65.1
+          npm run start -- --port 3090 > "$RUNNER_TEMP/shop.log" 2>&1 &
+          curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://localhost:3090/bag > /dev/null
+          NODE_PATH="$RUNNER_TEMP/demo-tools/node_modules" CHROMIUM_PATH=/usr/bin/google-chrome node ../tests/e2e/checkout-retry.cjs
       - name: Build static storefront demo
         run: npm run build
         env:
           NEXT_PUBLIC_SHOP_DEMO: '1'
       - name: Exercise the exported mobile demo
         run: |
-          npm install --prefix "$RUNNER_TEMP/demo-tools" --no-audit --no-fund playwright@1.65.1
           mkdir -p "$RUNNER_TEMP/storefront"
           ln -s "$PWD/out" "$RUNNER_TEMP/storefront/little-me-shop"
           python3 -m http.server 4187 --bind 127.0.0.1 --directory "$RUNNER_TEMP/storefront" &
