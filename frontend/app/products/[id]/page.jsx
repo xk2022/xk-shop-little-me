@@ -3,11 +3,10 @@ import {connection} from 'next/server';
 import {notFound} from 'next/navigation';
 import {publicData} from '../../../src/inventory/client.mjs';
 import Options from '../../../src/catalog/Options';
-export async function generateStaticParams() {
-  if(!isDemo)return [];
+export const generateStaticParams = isDemo ? async function generateStaticParams() {
   const products=await publicData('catalog');
   return products.map(p=>({id:String(p.id)}));
-}
+} : undefined;
 export default async function ProductPage({params}) {
   // Real inventory is request-time data; static Showcase uses only its offline catalog.
   if (!isDemo) await connection();
