@@ -147,6 +147,19 @@ try {
   await expect(storefront.getByRole('heading',{name:'測試訂單已建立'})).toBeVisible()
   const order=(await api('/admin/orders')).find(order=>order.items?.some(item=>item.sku===product.variants[2].sku))
   assert(order,'店主必須能看到同一張訂單')
+  await expect(storefront.getByText('訂單編號 '+order.orderNo)).toBeVisible()
+  await expect(storefront.getByText('付款狀態：模擬交易，未收款')).toBeVisible()
+  assert.equal(order.status,'CONFIRMED')
+  assert.equal(order.paymentStatus,'TEST_ONLY')
+  const purchased=order.items.find(item=>item.sku===product.variants[2].sku)
+  assert.equal(purchased.quantity,1)
+  const getBalance=async()=>(await api('/admin/inventory?q='+encodeURIComponent(purchased.sku))).find(v=>v.id===purchased.variantId).stock
+  assert.equal(await getBalance(),2)
+  for(let retry=0;retry<2;retry++){
+    await api('/admin/orders/'+order.id+'/cancel','POST')
+    assert.equal((await api('/admin/orders/'+order.id)).status,'CANCELLED')
+    assert.equal(await getBalance(),3)
+  }
   const desktop=await browser.newContext({viewport:{width:1440,height:900}})
   const adminDesktop=await desktop.newPage()
   adminDesktop.on('pageerror',error=>errors.push(error.message))

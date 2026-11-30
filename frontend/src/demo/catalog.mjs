@@ -13,12 +13,19 @@ export const demoProducts = styles.map(([name,color,second,price,description,len
 });
 export const demoLooks=demoProducts.map(p=>({id:p.id,items:[{productId:p.id}],tryOnHeight:'153 cm',tryOnSize:'S',lengthNote:['衣襬落在腰線','褲腳落在腳踝上方','衣襬可紮入腰頭'][p.id-1]}));
 export const demoPolicy={shippingFee:65,freeShippingThreshold:2000};
-export function demoCheckout(attempt){
-  const subtotal=attempt.payload.items.reduce((sum,line)=>{
-    const product=demoProducts.find(p=>p.variants.some(v=>v.id===line.variantId && v.available));
-    if(!product || !Number.isSafeInteger(line.quantity) || line.quantity<=0) throw new Error('請重新確認購物袋品項');
-    return sum+product.price*line.quantity;
-  },0);
-  if(!subtotal)throw new Error('購物袋是空的');
-  return {orderNo:'DEMO-'+attempt.key.slice(0,8).toUpperCase(),total:subtotal+(subtotal>=demoPolicy.freeShippingThreshold?0:demoPolicy.shippingFee)};
+export function demoCheckout(attempt) {
+  const items = attempt.payload.items.map(({variantId, quantity}) => {
+    const product = demoProducts.find(p => p.variants.some(v => v.id === variantId));
+    const variant = product?.variants.find(v => v.id === variantId);
+    if (!variant?.available || !Number.isSafeInteger(quantity) || quantity <= 0) {
+      throw Object.assign(new Error('請重新確認購物袋品項'), {status: 400});
+    }
+    return {variantId, productName: product.name, color: variant.color, size: variant.size,
+      quantity, lineTotal: product.price * quantity};
+  });
+  if (!items.length) throw Object.assign(new Error('購物袋是空的'), {status: 400});
+  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+  const shippingFee = subtotal >= demoPolicy.freeShippingThreshold ? 0 : demoPolicy.shippingFee;
+  return {orderNo: 'DEMO-' + attempt.key.slice(0,8).toUpperCase(), status: 'CONFIRMED',
+    paymentStatus: 'TEST_ONLY', items, subtotal, shippingFee, total: subtotal + shippingFee};
 }

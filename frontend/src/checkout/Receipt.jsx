@@ -1,0 +1,21 @@
+import {shopUrl} from '../demo/config.mjs';
+
+const orderLabels = {CONFIRMED: '已接單', CANCELLED: '已取消'};
+const paymentLabels = {TEST_ONLY: '模擬交易，未收款', UNPAID: '未付款', PAID: '已付款'};
+
+export default function Receipt({order}) {
+  return <section aria-labelledby="receipt-title">
+    <h2 id="receipt-title">測試訂單已建立</h2>
+    <p>訂單編號 {order.orderNo}</p>
+    <p>送出時的訂單狀態：{orderLabels[order.status] ?? '待確認'}</p>
+    <p>付款狀態：{paymentLabels[order.paymentStatus] ?? '待確認'}</p>
+    <ul>{order.items.map(item =>
+      <li key={item.variantId}>
+        {item.productName}（{item.color} / {item.size}） × {item.quantity} · NT$ {item.lineTotal}
+      </li>
+    )}</ul>
+    <p>商品小計 NT$ {order.subtotal} · 運費 NT$ {order.shippingFee}</p>
+    <p><strong>訂單總額 NT$ {order.total}</strong></p>
+    <a href={shopUrl('/#collection')}>繼續逛新品</a>
+  </section>;
+}
