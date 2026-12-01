@@ -8,5 +8,5 @@ export async function submitOrder(attempt) {
     throw new Error('交易模式已變更，請聯絡店主核對原訂單。');
   }
   const csrf=await readData('/api/v1/auth/csrf');
-  return readData('/api/v1/storefront/checkout',{method:'POST',headers:{'Content-Type':'application/json',[csrf.headerName]:csrf.token,'Idempotency-Key':attempt.key},body:JSON.stringify(attempt.payload)});
+  return readData('/api/v1/storefront/checkout',{method:'POST',headers:{'Content-Type':'application/json',[csrf.headerName]:csrf.token,'Idempotency-Key':attempt.key,'X-Checkout-Mode':attempt.mode},body:JSON.stringify(attempt.payload)});
 }
