@@ -35,7 +35,7 @@ export default function OrderStatus() {
   return <main className="bag"><h1>訂單進度</h1>
     <p role="status">{message}</p>
     {order && <section><h2>{order.orderNo}</h2>
-      <p>{order.paymentStatus==='UNPAID'?'尚未付款':order.paymentStatus==='PAID'?'已付款':order.simulatedPaidAt?'已確認模擬付款':'尚無模擬付款紀錄'}</p>
+      <p>{order.paymentStatus==='REFUNDED'?'已退款':order.paymentStatus==='UNPAID'?'尚未付款':order.paymentStatus==='PAID'?'已付款':order.simulatedPaidAt?'已確認模擬付款':'尚無模擬付款紀錄'}</p>
       <p>{order.status==='CANCELLED'?'訂單已取消':order.shippedAt?'已出貨':order.pickedAt?'已揀貨':'待揀貨'}</p>
       {order.trackingNumber && <p>物流單號 {order.trackingNumber}</p>}
     </section>}
